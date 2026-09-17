@@ -16,7 +16,6 @@ import * as THREE from "three";
 import { SplatMesh } from "@sparkjsdev/spark";
 import { avatarMetrics } from "./locomotion.js";
 import { buildLegRig } from "./leg-rig.js";
-import { buildBackClip } from "./leg-clip.js";
 
 export const MODEL_HEIGHT = 0.9811; // パーツ座標系での頭〜足の高さ（実測）
 const KNEE_BEND_MAX = (48 * Math.PI) / 180; // 膝の最大曲げ角。見た目基準で決めた値
@@ -41,7 +40,6 @@ export class Walker {
 
     this.meshes = [];
     this.legRigs = [];
-    this.backClip = null;
     this.phase = 0;
     this.heading = 0;
     this.setHeight(height);
@@ -67,11 +65,14 @@ export class Walker {
     // 股関節の振りはボーン姿勢そのもので表現するので、hip グループ自体は回転させない
     // （位置決めのためだけに使う）。膝の曲げも含めた実際の変形は leg-rig.js の
     // SplatSkinning が担う。
+    // 膝から下を隠すフェード（leg-clip.js）も legRigs の中で組まれる。
     this.legRigs = legs.map((leg) => buildLegRig(leg));
-    // 脚が服の裾の後ろへ突き抜けて見えるのを防ぐ（leg-clip.js）。
-    // 境界面は胴体パーツの点群から自動でフィットする。
-    this.backClip = buildBackClip(this.flipGroup, body, legs, this.pivot[1]);
     return this;
+  }
+
+  // 膝から下のフェード開始角度・フェード幅（度）。leg-clip.js 参照。
+  setFadeThreshold(startDeg, widthDeg) {
+    for (const rig of this.legRigs) rig.setFadeThreshold(startDeg, widthDeg);
   }
 
   // 身長（メートル）を指定。当たり判定の寸法と目線の高さもこれに追従する。
@@ -127,12 +128,10 @@ export class Walker {
   }
 
   dispose() {
-    this.backClip?.dispose();
     for (const m of this.meshes) m.dispose?.();
     for (const rig of this.legRigs) rig.dispose();
     this.moveRoot.removeFromParent();
     this.meshes = [];
     this.legRigs = [];
-    this.backClip = null;
   }
 }

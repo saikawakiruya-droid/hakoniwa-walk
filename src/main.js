@@ -239,7 +239,7 @@ function bindNumber(id) {
   el.addEventListener("input", show);
   show();
 }
-["height", "speed", "amp", "bob", "sway", "clip-offset", "clip-soft"].forEach(bindNumber);
+["height", "speed", "amp", "bob", "sway", "clip-start", "clip-width"].forEach(bindNumber);
 
 function applyHeight() {
   const h = Number($("height").value);
@@ -290,18 +290,13 @@ function applyAvatarOnly() {
 }
 $("avatar-only").addEventListener("change", applyAvatarOnly);
 
-// 脚の裾クリップ（leg-clip.js）の微調整。自動フィットした境界面に対して、
-// オフセット・ぼかし幅・前後反転を見た目で追い込めるようにする。
+// 膝から下のフェード（leg-clip.js 経由）の微調整。股関節がどれだけ後ろへ振れたら
+// 隠れ始めるか・どれだけの角度幅でフェードしきるかを見た目で追い込めるようにする。
 function applyClip() {
-  const bc = walker?.backClip;
-  if (!bc) return;
-  bc.setOffset(Number($("clip-offset").value));
-  bc.edit.softEdge = Number($("clip-soft").value);
-  bc.sdf.invert = $("clip-invert").checked;
+  walker?.setFadeThreshold(Number($("clip-start").value), Number($("clip-width").value));
 }
-$("clip-offset").addEventListener("input", applyClip);
-$("clip-soft").addEventListener("input", applyClip);
-$("clip-invert").addEventListener("change", applyClip);
+$("clip-start").addEventListener("input", applyClip);
+$("clip-width").addEventListener("input", applyClip);
 
 // --- .glb ドロップで部屋を差し替え ------------------------------------------------
 addEventListener("dragover", (e) => { e.preventDefault(); document.body.classList.add("dragging"); });

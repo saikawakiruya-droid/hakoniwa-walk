@@ -12,6 +12,7 @@
 
 import * as THREE from "three";
 import { SplatSkinning } from "@sparkjsdev/spark";
+import { buildKneeFade } from "./leg-clip.js";
 
 const smoothstep = (edge0, edge1, x) => {
   const t = THREE.MathUtils.clamp((x - edge0) / (edge1 - edge0), 0, 1);
@@ -53,6 +54,9 @@ export function buildLegRig(mesh, { kneeFrac = 0.5, blend = 0.16 } = {}) {
   knee.position.set(0, kneeY, 0);
   hip.add(knee);
 
+  // 股関節が大きく後ろへ振れたときに膝から下を隠す（leg-clip.js）。
+  const fade = buildKneeFade(mesh, knee);
+
   return {
     // swing: 股関節の振り（rad、前後）。bend: 膝の曲げ（rad、0 以上）。
     pose(swing, bend) {
@@ -65,10 +69,16 @@ export function buildLegRig(mesh, { kneeFrac = 0.5, blend = 0.16 } = {}) {
       knee.matrixWorld.decompose(_pos, _quat, _scale);
       skinning.setBoneQuatPos(1, _quat, _pos);
       skinning.updateBones();
+
+      fade.update(swing);
+    },
+    setFadeThreshold(startDeg, widthDeg) {
+      fade.setThreshold(startDeg, widthDeg);
     },
     dispose() {
       skinning.skinTexture.dispose();
       skinning.boneTexture.dispose();
+      fade.dispose();
     },
   };
 }
