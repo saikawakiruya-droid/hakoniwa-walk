@@ -75,6 +75,13 @@
       <button id="respawn" type="button">初期位置に戻す</button>
     </div>
 
+    <div class="sec">
+      <div class="dim">脚の裾クリップ（服からの突き抜け防止）</div>
+      <label>境界オフセット <span><input id="clip-offset" type="range" min="-0.08" max="0.08" step="0.002" value="0"><span class="num" id="clip-offset-v"></span></span></label>
+      <label>ぼかし幅 <span><input id="clip-soft" type="range" min="0" max="0.08" step="0.002" value="0.03"><span class="num" id="clip-soft-v"></span></span></label>
+      <label class="dim">反転（前後が逆なら） <input id="clip-invert" type="checkbox"></label>
+    </div>
+
     <div id="status">読み込み中…</div>
     <div id="room-note"></div>
   </div>

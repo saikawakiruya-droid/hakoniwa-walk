@@ -68,8 +68,9 @@ export class Walker {
     // （位置決めのためだけに使う）。膝の曲げも含めた実際の変形は leg-rig.js の
     // SplatSkinning が担う。
     this.legRigs = legs.map((leg) => buildLegRig(leg));
-    // 脚が身体の後ろへ振れすぎて背中から突き出て見えるのを防ぐ（leg-clip.js）。
-    this.backClip = buildBackClip(this.flipGroup, legs);
+    // 脚が服の裾の後ろへ突き抜けて見えるのを防ぐ（leg-clip.js）。
+    // 境界面は胴体パーツの点群から自動でフィットする。
+    this.backClip = buildBackClip(this.flipGroup, body, legs, this.pivot[1]);
     return this;
   }
 
