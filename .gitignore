@@ -1,0 +1,12 @@
+node_modules/
+dist/
+.DS_Store
+
+# npm install (postinstall) が three から配置する。リポジトリには入れない。
+public/draco/
+
+# 部屋の書き出しは各自ローカルで差し替える作業ファイル。
+# 確定版を共有したくなったら `git add -f public/room/hakoniwa.glb`（100MB未満のこと）。
+public/room/*.glb
+public/room/*.gltf
+public/room/*.bin
