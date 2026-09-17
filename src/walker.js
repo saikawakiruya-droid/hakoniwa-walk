@@ -1,8 +1,8 @@
 // kiruya（3DGS スプラット）の歩行リグ。
 //
-// 分割パーツ（胴体・左脚・右脚）をそれぞれ SplatMesh として読み、脚を股関節ピボット
-// まわりに振る。スプラットはボーンを持てないので、関節ぶんだけ PLY を割って
-// three.js の親子関係で動かす、という作り。パーツと pivot は public/avatar/ 同梱。
+// 分割パーツ（胴体・左脚・右脚）をそれぞれ SplatMesh として読む。胴体は剛体のまま、
+// 脚は Spark の SplatSkinning（股関節＋膝の 2 ボーン）でスプラット単位に変形する
+// （leg-rig.js）。パーツと pivot は public/avatar/ 同梱。
 //
 // 入れ子（外→内）:
 //   moveRoot   位置(x,z)・足元の高さ(y)・向き(rotation.y)
@@ -10,13 +10,15 @@
 //       liftGroup    反転後に足裏が y=0 に来るよう持ち上げ
 //         swayGroup    歩行中の体重移動（ロール）・ひねり・上下バウンド
 //           flipGroup    -Y 上のデータを +Y 上の世界に立たせる 180° 反転
-//             body / hipL / hipR
+//             body / hipL(股関節位置決め) / hipR(同)
 
 import * as THREE from "three";
 import { SplatMesh } from "@sparkjsdev/spark";
 import { avatarMetrics } from "./locomotion.js";
+import { buildLegRig } from "./leg-rig.js";
 
 export const MODEL_HEIGHT = 0.9811; // パーツ座標系での頭〜足の高さ（実測）
+const KNEE_BEND_MAX = (48 * Math.PI) / 180; // 膝の最大曲げ角。見た目基準で決めた値
 
 export class Walker {
   constructor({ body, legs, pivot, footY, height = 1.6 }) {
@@ -37,7 +39,7 @@ export class Walker {
     this.swayGroup.add(this.flipGroup);
 
     this.meshes = [];
-    this.hips = [];
+    this.legRigs = [];
     this.phase = 0;
     this.heading = 0;
     this.setHeight(height);
@@ -48,6 +50,7 @@ export class Walker {
     this.flipGroup.add(body);
     this.meshes.push(body);
 
+    const legs = [];
     for (const url of this.urls.legs) {
       const hip = new THREE.Group();
       hip.position.set(...this.pivot);
@@ -55,10 +58,14 @@ export class Walker {
       // 脚 PLY は分割時に股関節 P を引いてあるので、hip を P に置けば元の位置に戻る。
       hip.add(leg);
       this.flipGroup.add(hip);
-      this.hips.push(hip);
       this.meshes.push(leg);
+      legs.push(leg);
     }
     await Promise.all(this.meshes.map((m) => m.initialized));
+    // 股関節の振りはボーン姿勢そのもので表現するので、hip グループ自体は回転させない
+    // （位置決めのためだけに使う）。膝の曲げも含めた実際の変形は leg-rig.js の
+    // SplatSkinning が担う。
+    this.legRigs = legs.map((leg) => buildLegRig(leg));
     return this;
   }
 
@@ -93,14 +100,21 @@ export class Walker {
   }
 
   // 歩行サイクル。walking が false のときは静止ポーズに戻す。
+  // 脚は股関節の振り＋膝の曲げの 2 ボーンで動かす（leg-rig.js）。膝は脚が前へ振り出される
+  // 半サイクルだけ曲げ、接地して後ろへ流れる半サイクルは伸ばす（簡易な近似）。
   animate(dt, walking, { speed = 2.2, amp = 12, bob = 0.03, sway = 0.07 } = {}) {
     if (walking) this.phase += dt * speed * 3;
     const a = walking ? (amp * Math.PI) / 180 : 0;
     const s = walking ? sway : 0;
     const b = walking ? bob : 0;
     const p = this.phase;
-    if (this.hips[0]) this.hips[0].rotation.z = a * Math.sin(p);
-    if (this.hips[1]) this.hips[1].rotation.z = a * Math.sin(p + Math.PI);
+    const kneeAmp = walking ? KNEE_BEND_MAX * (amp / 12) : 0;
+    this.legRigs.forEach((rig, i) => {
+      const ph = p + (i === 0 ? 0 : Math.PI);
+      const swing = a * Math.sin(ph);
+      const bend = kneeAmp * Math.max(0, Math.sin(ph)) ** 2;
+      rig.pose(swing, bend);
+    });
     this.swayGroup.rotation.x = s * Math.sin(p);
     this.swayGroup.rotation.y = s * 0.5 * Math.sin(p);
     this.swayGroup.position.y = b * Math.abs(Math.sin(p));
@@ -109,8 +123,9 @@ export class Walker {
 
   dispose() {
     for (const m of this.meshes) m.dispose?.();
+    for (const rig of this.legRigs) rig.dispose();
     this.moveRoot.removeFromParent();
     this.meshes = [];
-    this.hips = [];
+    this.legRigs = [];
   }
 }
