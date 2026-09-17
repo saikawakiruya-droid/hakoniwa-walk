@@ -8,7 +8,7 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
-    "test": "node scripts/test-walk.mjs"
+    "test": "node tests/test-walk.mjs"
   },
   "dependencies": {
     "@sparkjsdev/spark": "^2.1.0",

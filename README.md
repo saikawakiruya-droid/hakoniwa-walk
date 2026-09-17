@@ -53,10 +53,11 @@ Blender 側の約束事（命名・単位・当たり判定・書き出し設定
 npm test
 ```
 
-ブラウザを開かずに、仮の部屋に対して当たり判定を検査する（`scripts/test-walk.mjs`）。
-壁のすり抜け・床の縁からの落下・机の天板のすり抜け・段差の昇降・壁ぎわの滑りを
-数字で確認する。ビューア本体と同じ `src/locomotion.js` を呼んでいるので、
-歩行ロジックを触ったらまずこれを通す。見た目の調整だけは目で見るしかない。
+ブラウザを開かずに、仮の部屋に対して当たり判定を検査する（`tests/test-walk.mjs`、
+詳細は [tests/README.md](tests/README.md)）。壁のすり抜け・床の縁からの落下・
+机の天板のすり抜け・段差の昇降・壁ぎわの滑りを数字で確認する。ビューア本体と
+同じ `src/locomotion.js` を呼んでいるので、歩行ロジックを触ったらまずこれを通す。
+見た目の調整だけは目で見るしかない。
 
 ## 構成
 
@@ -72,6 +73,7 @@ src/
 public/
   avatar/            kiruya の分割パーツ（body + 脚L + 脚R）と parts_meta.json
   room/              ここに hakoniwa.glb を置く（.glb は .gitignore 済み）
+tests/               歩行の当たり判定テスト（プロジェクト本体から独立。詳細は tests/README.md）
 docs/BLENDER_EXPORT.md
 ```
 

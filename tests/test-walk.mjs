@@ -9,6 +9,8 @@ import * as THREE from "three";
 import { buildPlaceholderRoom } from "../src/placeholder-room.js";
 import { floorAt } from "../src/collision.js";
 import { moveOnFloor, avatarMetrics } from "../src/locomotion.js";
+// tests/ は独立フォルダだが、判定対象の実装は src/ のものをそのまま読む
+// （二重実装を避けるため。モックは使わない ― ビューア本体と同じロジックを検証する）。
 
 const C = buildPlaceholderRoom().colliders;
 const AVATAR = avatarMetrics(1.6);
