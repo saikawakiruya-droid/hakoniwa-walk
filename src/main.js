@@ -124,6 +124,7 @@ function useRoom(r) {
   fitToRoom(r);
   applyColliderHelper();
   applyCeiling();
+  applyAvatarOnly();
   respawn();
   noteEl.textContent = r.placeholder ? "仮の部屋を表示中 — Blender の .glb をドロップすると差し替わります" : "";
 }
@@ -275,10 +276,19 @@ function applyColliderHelper() {
   if (helper) { scene.remove(helper); helper = null; }
   if ($("show-col").checked && room) {
     helper = colliderHelper(room.colliders);
+    helper.visible = !$("avatar-only").checked;
     scene.add(helper);
   }
 }
 $("show-col").addEventListener("change", applyColliderHelper);
+
+// リグ調整用: 部屋（当たり判定ワイヤーフレームも含む）を消してアバターだけ見せる。
+function applyAvatarOnly() {
+  const hide = $("avatar-only").checked;
+  if (room) room.root.visible = !hide;
+  if (helper) helper.visible = !hide;
+}
+$("avatar-only").addEventListener("change", applyAvatarOnly);
 
 // --- .glb ドロップで部屋を差し替え ------------------------------------------------
 addEventListener("dragover", (e) => { e.preventDefault(); document.body.classList.add("dragging"); });
