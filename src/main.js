@@ -239,7 +239,7 @@ function bindNumber(id) {
   el.addEventListener("input", show);
   show();
 }
-["height", "speed", "amp", "bob", "sway"].forEach(bindNumber);
+["height", "speed", "amp", "bob", "sway", "clip-start", "clip-split", "clip-blend", "clip-test-deg"].forEach(bindNumber);
 
 function applyHeight() {
   const h = Number($("height").value);
@@ -290,6 +290,31 @@ function applyAvatarOnly() {
 }
 $("avatar-only").addEventListener("change", applyAvatarOnly);
 
+// ① 消す範囲（境界・ぼかし幅）と常時プレビュー。
+function applySplit() {
+  walker?.setSplit(Number($("clip-split").value), Number($("clip-blend").value));
+}
+$("clip-split").addEventListener("input", applySplit);
+$("clip-blend").addEventListener("input", applySplit);
+$("clip-preview").addEventListener("change", () => {
+  walker?.setPreview($("clip-preview").checked);
+});
+
+// ② いつ隠すか（股関節がどれだけ後ろへ振れたら隠れ始めるか）。
+function applyFadeThreshold() {
+  walker?.setFadeThreshold(Number($("clip-start").value));
+}
+$("clip-start").addEventListener("input", applyFadeThreshold);
+
+// テスト角度で静止させる（一瞬で見えづらい自動フェードの代わりに、手で角度を
+// 固定してじっくり確認する）。チェックが入っている間だけ有効。
+function applyTestSwing() {
+  const on = $("clip-test-on").checked;
+  walker?.setTestSwing(on ? Number($("clip-test-deg").value) : null);
+}
+$("clip-test-on").addEventListener("change", applyTestSwing);
+$("clip-test-deg").addEventListener("input", applyTestSwing);
+
 // --- .glb ドロップで部屋を差し替え ------------------------------------------------
 addEventListener("dragover", (e) => { e.preventDefault(); document.body.classList.add("dragging"); });
 addEventListener("dragleave", (e) => { if (e.relatedTarget === null) document.body.classList.remove("dragging"); });
@@ -330,7 +355,13 @@ renderer.setAnimationLoop((t) => {
 });
 
 loadWalker()
-  .then((w) => { w.ready = true; })
+  .then((w) => {
+    w.ready = true;
+    applySplit();
+    applyFadeThreshold();
+    walker?.setPreview($("clip-preview").checked);
+    applyTestSwing();
+  })
   .catch((e) => { statusEl.textContent = `アバターを読めませんでした: ${e.message}`; });
 
 (async () => {
