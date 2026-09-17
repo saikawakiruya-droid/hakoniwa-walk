@@ -16,6 +16,7 @@ import * as THREE from "three";
 import { SplatMesh } from "@sparkjsdev/spark";
 import { avatarMetrics } from "./locomotion.js";
 import { buildLegRig } from "./leg-rig.js";
+import { buildBackClip } from "./leg-clip.js";
 
 export const MODEL_HEIGHT = 0.9811; // パーツ座標系での頭〜足の高さ（実測）
 const KNEE_BEND_MAX = (48 * Math.PI) / 180; // 膝の最大曲げ角。見た目基準で決めた値
@@ -40,6 +41,7 @@ export class Walker {
 
     this.meshes = [];
     this.legRigs = [];
+    this.backClip = null;
     this.phase = 0;
     this.heading = 0;
     this.setHeight(height);
@@ -66,6 +68,8 @@ export class Walker {
     // （位置決めのためだけに使う）。膝の曲げも含めた実際の変形は leg-rig.js の
     // SplatSkinning が担う。
     this.legRigs = legs.map((leg) => buildLegRig(leg));
+    // 脚が身体の後ろへ振れすぎて背中から突き出て見えるのを防ぐ（leg-clip.js）。
+    this.backClip = buildBackClip(this.flipGroup, legs);
     return this;
   }
 
@@ -122,10 +126,12 @@ export class Walker {
   }
 
   dispose() {
+    this.backClip?.dispose();
     for (const m of this.meshes) m.dispose?.();
     for (const rig of this.legRigs) rig.dispose();
     this.moveRoot.removeFromParent();
     this.meshes = [];
     this.legRigs = [];
+    this.backClip = null;
   }
 }
