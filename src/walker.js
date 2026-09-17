@@ -70,9 +70,24 @@ export class Walker {
     return this;
   }
 
-  // 膝から下のフェード開始角度・フェード幅（度）。leg-clip.js 参照。
-  setFadeThreshold(startDeg, widthDeg) {
-    for (const rig of this.legRigs) rig.setFadeThreshold(startDeg, widthDeg);
+  // 膝から下を隠し始める角度（度）。leg-rig.js 参照。
+  setFadeThreshold(startDeg) {
+    for (const rig of this.legRigs) rig.setFadeThreshold(startDeg);
+  }
+
+  // 範囲確認用: true の間、角度に関係なく常に膝から下を隠した状態にする。
+  setPreview(on) {
+    for (const rig of this.legRigs) rig.setPreview(on);
+  }
+
+  // 膝から下の境界（股関節寄り0〜足首寄り1）とぼかし幅を変更する。
+  setSplit(frac, blend) {
+    for (const rig of this.legRigs) rig.setSplit(frac, blend);
+  }
+
+  // 動作確認用: deg を渡すと歩行に関係なくその後ろ振り角度で静止させる。null で解除。
+  setTestSwing(deg) {
+    for (const rig of this.legRigs) rig.setTestSwing(deg);
   }
 
   // 身長（メートル）を指定。当たり判定の寸法と目線の高さもこれに追従する。
